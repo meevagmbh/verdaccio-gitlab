@@ -325,13 +325,16 @@ export default class VerdaccioGitLab extends pluginUtils.Plugin<VerdaccioGitlabC
   // The groups and projects the user reaches with at least a role, as package
   // name candidates. Top-level groups only, filtered by GitLab itself, and
   // projects in GitLab's lean "simple" form: the walk only needs paths, and
-  // pages of full project objects are slow to build and big.
+  // pages of full project objects are slow to build and big. Projects page by
+  // keyset: with offset paging GitLab skips all earlier rows for every page,
+  // so for a user with several hundred projects the late pages took up to 7.6
+  // seconds each. GitLab offers keyset for groups to anonymous users only.
   private async _reachablePaths(groups: Groups, projects: Projects, minAccessLevel: number): Promise<string[]> {
     const params = { minAccessLevel, perPage: GITLAB_PAGE_SIZE };
     this.logger.trace({ params: JSON.stringify(params) }, '[gitlab] querying gitlab groups and projects with params: @{params}');
     const [groupList, projectList] = await Promise.all([
       groups.all<false, 'offset'>({ ...params, topLevelOnly: true }),
-      projects.all<false, 'offset'>({ ...params, simple: true }),
+      projects.all<false, 'keyset'>({ ...params, simple: true, pagination: 'keyset', orderBy: 'id', sort: 'asc' }),
     ]);
     const groupPaths = groupList.filter((group) => group.path === group.full_path).map((group) => group.path);
     const projectPaths = projectList.map((project) => project.path_with_namespace);

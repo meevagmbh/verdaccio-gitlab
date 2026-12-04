@@ -52,8 +52,8 @@ describe('Gitlab Auth Plugin read access', () => {
       expect(calls.projectsAll).toHaveBeenCalledTimes(2);
       expect(calls.groupsAll).toHaveBeenCalledWith({ minAccessLevel: 20, perPage: 100, topLevelOnly: true });
       expect(calls.groupsAll).toHaveBeenCalledWith({ minAccessLevel: 40, perPage: 100, topLevelOnly: true });
-      expect(calls.projectsAll).toHaveBeenCalledWith({ minAccessLevel: 20, perPage: 100, simple: true });
-      expect(calls.projectsAll).toHaveBeenCalledWith({ minAccessLevel: 40, perPage: 100, simple: true });
+      expect(calls.projectsAll).toHaveBeenCalledWith({ minAccessLevel: 20, perPage: 100, simple: true, pagination: 'keyset', orderBy: 'id', sort: 'asc' });
+      expect(calls.projectsAll).toHaveBeenCalledWith({ minAccessLevel: 40, perPage: 100, simple: true, pagination: 'keyset', orderBy: 'id', sort: 'asc' });
     });
 
     test('queries once when access and publish need the same role', async () => {
