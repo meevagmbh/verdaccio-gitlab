@@ -82,8 +82,9 @@ log: { type: stdout, format: pretty, level: debug }
 Restart Verdaccio and authenticate into it with your credentials
 
 - Username: GitLab username
-- Password: [Personal Access Token](https://gitlab.com/profile/personal_access_tokens)
-  with the `read_api` scope
+- Password: [Personal Access Token](https://gitlab.com/-/user_settings/personal_access_tokens?name=verdaccio&scopes=read_api)
+  with the `read_api` scope; on a self-managed GitLab, create it under
+  `<your GitLab url>/-/user_settings/personal_access_tokens`
 
 using the Web UI [http://localhost:4873](http://localhost:4873) or via npm CLI:
 
@@ -97,11 +98,11 @@ and publish packages:
 npm publish --registry http://localhost:4873
 ```
 
-The plugin uses the token to read the token's owner (`/api/v4/user`) and the
-user's groups and projects (`/api/v4/groups`, `/api/v4/projects`). `read_user`
-alone is not enough to list groups and projects; `api` works but grants write
-access the plugin does not need. What the user may read or publish depends on
-their GitLab role, not on the token (see [Access Levels](#access-levels)).
+The plugin only reads from GitLab with the token (see
+[How a login works](docs/operations.md#how-a-login-works)). `read_user` alone
+is not enough; `api` works but grants write access the plugin does not need.
+What the user may read or publish depends on their user name and GitLab role,
+not on the token's scopes (see [Access Levels](#access-levels)).
 
 ## Access Levels
 
