@@ -9,13 +9,19 @@ import { GITLAB, HTTP_STATUS } from '../../lib/constants';
 const DEFAULT_PER_PAGE = 20;
 const MAX_PER_PAGE = 100;
 
-type Membership = { access_level: number; parent_id?: number | null };
+type Membership = { id: number; access_level: number; parent_id?: number | null };
+
+// GitLab does not return the user's role in these lists.
+function withoutRole({ access_level: _role, ...entry }: Membership) {
+  return entry;
+}
 
 // A GitLab double for the three endpoints the plugin calls. The list
 // endpoints behave like GitLab's: they honour min_access_level and
 // top_level_only, and page with per_page and page, announcing further pages
-// in the Link and X-Next-Page headers. A double that returned every entry at
-// once would let role and paging regressions pass the functional tests.
+// in the Link and X-Next-Page headers. Projects also page by keyset, as on
+// GitLab only with order_by=id. A double that returned every entry at once
+// would let role and paging regressions pass the functional tests.
 export default class GitlabServer {
   private app: any;
   private server: any;
@@ -51,7 +57,11 @@ export default class GitlabServer {
 
       this.app.get('/api/v4/projects', (req, res) => {
         this._checkAuthentication(req, res, () => {
-          this._sendPage(req, res, GITLAB_DATA.testUserProjects);
+          if (req.query.pagination === 'keyset') {
+            this._sendKeysetPage(req, res, GITLAB_DATA.testUserProjects);
+          } else {
+            this._sendPage(req, res, GITLAB_DATA.testUserProjects);
+          }
         });
       });
 
@@ -72,12 +82,11 @@ export default class GitlabServer {
   // Sends one page of the entries the user reaches with at least
   // min_access_level, without the role field GitLab does not return.
   private _sendPage(req: any, res: any, entries: Membership[]) {
-    const minAccessLevel = Number(req.query.min_access_level || 0);
     const perPage = Math.min(Number(req.query.per_page) || DEFAULT_PER_PAGE, MAX_PER_PAGE);
     const page = Math.max(Number(req.query.page) || 1, 1);
 
-    const reachable = entries.filter((entry) => entry.access_level >= minAccessLevel);
-    const pageEntries = reachable.slice((page - 1) * perPage, page * perPage).map(({ access_level: _role, ...entry }) => entry);
+    const reachable = this._reachable(req, entries);
+    const pageEntries = reachable.slice((page - 1) * perPage, page * perPage).map(withoutRole);
 
     if (page * perPage < reachable.length) {
       const next = new URL(`${req.protocol}://${req.get('host')}${req.originalUrl}`);
@@ -89,6 +98,35 @@ export default class GitlabServer {
     res.set('X-Per-Page', String(perPage));
     res.set('X-Total', String(reachable.length));
     res.send(pageEntries);
+  }
+
+  // Sends the entries after id_after, ordered by id, and links the next page
+  // by the last id sent. Keyset pages carry no X-Page or X-Total headers.
+  private _sendKeysetPage(req: any, res: any, entries: Membership[]) {
+    if (req.query.order_by !== 'id' || !['asc', 'desc'].includes(req.query.sort)) {
+      res.status(HTTP_STATUS.BAD_REQUEST).send({ error: 'order_by=id and sort are required for keyset pagination' });
+      return;
+    }
+    const perPage = Math.min(Number(req.query.per_page) || DEFAULT_PER_PAGE, MAX_PER_PAGE);
+    const ascending = req.query.sort === 'asc';
+    const idAfter = req.query.id_after === undefined ? undefined : Number(req.query.id_after);
+
+    const ordered = this._reachable(req, entries).sort((a, b) => (ascending ? a.id - b.id : b.id - a.id));
+    const remaining = idAfter === undefined ? ordered : ordered.filter((entry) => (ascending ? entry.id > idAfter : entry.id < idAfter));
+    const pageEntries = remaining.slice(0, perPage);
+
+    if (remaining.length > perPage) {
+      const next = new URL(`${req.protocol}://${req.get('host')}${req.originalUrl}`);
+      next.searchParams.set('id_after', String(pageEntries[pageEntries.length - 1].id));
+      res.set('Link', `<${next.toString()}>; rel="next"`);
+    }
+    res.set('X-Per-Page', String(perPage));
+    res.send(pageEntries.map(withoutRole));
+  }
+
+  private _reachable(req: any, entries: Membership[]): Membership[] {
+    const minAccessLevel = Number(req.query.min_access_level || 0);
+    return entries.filter((entry) => entry.access_level >= minAccessLevel);
   }
 
   private _checkAuthentication(req: any, res: any, cb: any) {

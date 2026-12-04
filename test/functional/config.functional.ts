@@ -63,7 +63,8 @@ export const GITLAB_DATA = {
       path_with_namespace: `filler-group/project-${i}`,
       access_level: ACCESS_LEVEL.MAINTAINER,
     })),
-    // Last, so only a walk over every page grants `@another-group/test-project`.
-    { id: 3, path_with_namespace: 'another-group/test-project', access_level: ACCESS_LEVEL.MAINTAINER },
+    // Last and with the highest id, so only a walk over every page grants
+    // `@another-group/test-project`, by offset and by keyset alike.
+    { id: 1000, path_with_namespace: 'another-group/test-project', access_level: ACCESS_LEVEL.MAINTAINER },
   ],
 };
