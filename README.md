@@ -82,7 +82,9 @@ log: { type: stdout, format: pretty, level: debug }
 Restart Verdaccio and authenticate into it with your credentials
 
 - Username: GitLab username
-- Password: [Personal Access Token](https://gitlab.com/profile/personal_access_tokens)
+- Password: [Personal Access Token](https://gitlab.com/-/user_settings/personal_access_tokens?name=verdaccio&scopes=read_api)
+  with the `read_api` scope; on a self-managed GitLab, create it under
+  `<your GitLab url>/-/user_settings/personal_access_tokens`
 
 using the Web UI [http://localhost:4873](http://localhost:4873) or via npm CLI:
 
@@ -95,6 +97,12 @@ and publish packages:
 ```sh
 npm publish --registry http://localhost:4873
 ```
+
+The plugin only reads from GitLab with the token (see
+[How a login works](docs/operations.md#how-a-login-works)). `read_user` alone
+is not enough; `api` works but grants write access the plugin does not need.
+What the user may read or publish depends on their user name and GitLab role,
+not on the token's scopes (see [Access Levels](#access-levels)).
 
 ## Access Levels
 
@@ -280,7 +288,7 @@ docker compose up --build -d
 
 - login with user `root` and the password you set on GitLab via [http://localhost:50080](http://localhost:50080)
   (GitLab takes a few minutes to start)
-- create a Personal Access Token
+- create a Personal Access Token with the `read_api` scope
 - login to the npm registry [http://localhost:4873](http://localhost:4873) via browser
 - publish your packages via command line
 
