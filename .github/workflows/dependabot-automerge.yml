@@ -1,0 +1,31 @@
+name: Dependabot auto-merge
+
+# Puts minor and patch Dependabot updates on auto-merge. The master ruleset
+# then sends them through the merge queue, which merges only when every
+# required check is green on top of the current master. Major updates and
+# updates without a semver type stay for a human to review.
+on: pull_request
+
+permissions: {}
+
+jobs:
+  automerge:
+    name: Auto-merge minor and patch updates
+    # github.actor, not the PR author: a human push to a Dependabot branch
+    # must not enable auto-merge.
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: metadata
+        uses: dependabot/fetch-metadata@v3.1.0
+      - if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-patch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --merge "$PR_URL"
