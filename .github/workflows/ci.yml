@@ -2,7 +2,10 @@ name: CI
 
 on:
   push:
+    # The merge queue's temporary branches are tested by merge_group.
+    branches-ignore: ['gh-readonly-queue/**']
   pull_request:
+  merge_group:
 
 permissions:
   contents: read
