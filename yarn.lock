@@ -317,36 +317,36 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@gitbeaker/core@npm:44.1.5":
-  version: 44.1.5
-  resolution: "@gitbeaker/core@npm:44.1.5"
+"@gitbeaker/core@npm:44.1.10":
+  version: 44.1.10
+  resolution: "@gitbeaker/core@npm:44.1.10"
   dependencies:
-    "@gitbeaker/requester-utils": "npm:44.1.5"
+    "@gitbeaker/requester-utils": "npm:44.1.10"
     picoquery: "npm:^2.5.0"
     xcase: "npm:^2.0.1"
-  checksum: 10c0/b1bdc55e714a0e0417b7fc0960e57311bd811fc57f3d39d692c776721ff712440ad97aa4c37e3dba9c2516d380124267ec1c4698df5a17d5d416b353ecfc8ae4
+  checksum: 10c0/ba49b6f328ff226bcf7032a0264127c0d2d9cb021e94d8bdb7eca31788878e917f117b2a69e6a9001a984d18f7da669827d50368b4b877265a6e5bd0b1df2672
   languageName: node
   linkType: hard
 
-"@gitbeaker/requester-utils@npm:44.1.5":
-  version: 44.1.5
-  resolution: "@gitbeaker/requester-utils@npm:44.1.5"
+"@gitbeaker/requester-utils@npm:44.1.10":
+  version: 44.1.10
+  resolution: "@gitbeaker/requester-utils@npm:44.1.10"
   dependencies:
     picomatch: "npm:^4.0.5"
     picoquery: "npm:^2.5.0"
     rate-limiter-flexible: "npm:^11.2.0"
     xcase: "npm:^2.0.1"
-  checksum: 10c0/bd58dff97a3051aaf08d7c27154c76711c178e754a9b612cda619e6442d816f91bc4a85996af0649b344712ae2eb96c8da069e6e283bd2e81baddccabe3ab6a3
+  checksum: 10c0/76d50d67215d0949b11fcc04c7522835f4ef3a0ce6848aa645c3672665c03bc9ce7bcc17ef66dfa6bd6b5c178d012d5b0bb080024204adf5c9cd5384d61d377b
   languageName: node
   linkType: hard
 
-"@gitbeaker/rest@npm:44.1.5":
-  version: 44.1.5
-  resolution: "@gitbeaker/rest@npm:44.1.5"
+"@gitbeaker/rest@npm:44.1.10":
+  version: 44.1.10
+  resolution: "@gitbeaker/rest@npm:44.1.10"
   dependencies:
-    "@gitbeaker/core": "npm:44.1.5"
-    "@gitbeaker/requester-utils": "npm:44.1.5"
-  checksum: 10c0/97f40d5ae3da32c671f936b5d457f056b760f684977e878d33c121404129c34ee754bbde5d27f3362721c610345a9bbc80b0db47804456bbe43cd7bc40b481ca
+    "@gitbeaker/core": "npm:44.1.10"
+    "@gitbeaker/requester-utils": "npm:44.1.10"
+  checksum: 10c0/85e951bbc01481a7291ba15094129e5d67404669a4f55af7e6c21aed0642f01a230c3dd9b3bb444c0fde12b44aef381650b8fde5c4a96f55a6845969fbf44b25
   languageName: node
   linkType: hard
 
@@ -7013,8 +7013,8 @@ __metadata:
   dependencies:
     "@commitlint/cli": "npm:21.2.4"
     "@commitlint/config-conventional": "npm:21.2.4"
-    "@gitbeaker/requester-utils": "npm:44.1.5"
-    "@gitbeaker/rest": "npm:44.1.5"
+    "@gitbeaker/requester-utils": "npm:44.1.10"
+    "@gitbeaker/rest": "npm:44.1.10"
     "@types/lodash": "npm:^4.17.27"
     "@types/node": "npm:24.19.4"
     "@verdaccio/core": "npm:8.4.0"
