@@ -59,7 +59,7 @@
     "@gitbeaker/requester-utils": "44.1.5",
     "@gitbeaker/rest": "44.1.5",
     "@verdaccio/core": "8.4.0",
-    "lru-cache": "11.5.3"
+    "lru-cache": "11.5.4"
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",
